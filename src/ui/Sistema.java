@@ -1,6 +1,7 @@
 package ui;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.Scanner;
 import fachada.Fachada;
@@ -81,7 +82,7 @@ public class Sistema {
                     }
                     break;
                 case 3:
-                    /*try {
+                    try {
                         System.out.println("\n----- Internar Paciente -----");
                         System.out.print("Digite o nome do paciente: ");
                         String nomeInternacao = scanner.nextLine();
@@ -95,16 +96,16 @@ public class Sistema {
 
                             Setor setor = new Setor("Setor Exemplo", codigoSetor);
                             Leito leito = new Leito(codigoLeito, setor);
-                            Internacao internacao = new Internacao(new Date(), pacienteInternacao, leito, setor);
+                            Internacao internacao = new Internacao(LocalDate.now(), pacienteInternacao, leito, setor);
                             
-                            fachada.internarPaciente(internacao);
+                            fachada.cadastrarInternacao(internacao);
                             System.out.println("Paciente internado com sucesso!");
                         } else {
                             System.out.println("Paciente não encontrado.");
                         }
                     } catch (Exception e) {
                         System.out.println("Erro ao internar paciente: " + e.getMessage());
-                    } */
+                    } 
                     break;
                 case 4:
                     fachada.CadastrarLeito(scanner);
