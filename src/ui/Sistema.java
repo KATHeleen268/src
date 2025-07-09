@@ -2,6 +2,7 @@ package ui;
 
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Scanner;
 import fachada.Fachada;
@@ -53,7 +54,7 @@ public class Sistema {
                         Historico historico = new Historico();
                         Paciente paciente = new Paciente(nome, dataNascimento, peso, altura, historico);
                         fachada.cadastrarPaciente(paciente);
-                        System.out.println("Paciente cadastrado com sucesso!");
+                        System.out.println("Paciente cadastrado com sucesso!"); 
                     } catch (Exception e) {
                         System.out.println("Erro ao cadastrar paciente: " + e.getMessage());
                     }
@@ -89,17 +90,25 @@ public class Sistema {
                         Paciente pacienteInternacao = fachada.buscarPacientePorNome(nomeInternacao);
 
                         if (pacienteInternacao != null) {
-                            System.out.print("Código do Setor: ");
-                            String codigoSetor = scanner.nextLine();
-                            System.out.print("Código do Leito: ");
-                            String codigoLeito = scanner.nextLine();
+                            System.out.print("Número do Leito: ");
+                            String numeroLeito = scanner.nextLine();
 
-                            Setor setor = new Setor("Setor Exemplo", codigoSetor);
-                            Leito leito = new Leito(codigoLeito, setor);
-                            Internacao internacao = new Internacao(LocalDate.now(), pacienteInternacao, leito, setor);
+                            Leito leito = fachada.buscarLeitoPorNumero(numeroLeito);
+
+                            if (leito != null && !leito.isOcupado()) {
+                                leito.setOcupado(true);
                             
-                            fachada.cadastrarInternacao(internacao);
-                            System.out.println("Paciente internado com sucesso!");
+                            
+                                Setor setor = leito.getSetor();
+                                LocalDateTime dataEntrada = LocalDateTime.now();
+
+                                Internacao internacao = new Internacao(dataEntrada, pacienteInternacao, leito, setor);
+                                fachada.cadastrarInternacao(internacao);
+                                System.out.println("Paciente internado com sucesso!");
+                                System.out.println(internacao);
+                            } else {
+                                System.out.println("Leito inválido ou já ocupado.");
+                            }
                         } else {
                             System.out.println("Paciente não encontrado.");
                         }
@@ -108,19 +117,187 @@ public class Sistema {
                     } 
                     break;
                 case 4:
-                    fachada.CadastrarLeito(scanner);
+                    try {
+                        System.out.println("\n----- Cadastrar Leito -----");
+                        System.out.print("Número do Leito: ");
+                        String numeroLeito = scanner.nextLine();
+
+                        System.out.print("Nome do Setor: ");
+                        String nomeSetor = scanner.nextLine();
+
+                        System.out.print("Código do Setor: ");
+                        String codigoSetor = scanner.nextLine();
+
+                        Setor setor = new Setor(nomeSetor, codigoSetor);
+                        Leito leito = new Leito(numeroLeito, setor);
+                        fachada.cadastrarLeito(leito);
+                        System.out.println("Leito cadastrado com sucesso!");
+                        System.out.println(leito);
+                    } catch (Exception e) {
+                        System.out.println("Erro ao cadastrar leito: " + e.getMessage());
+                    }
                     break;
                 case 5:
-                    fachada.CadastrarMedico(scanner);
+                    try {
+                        System.out.println("\n----- Cadastrar Médico -----");
+                        System.out.print("Nome do Médico: ");
+                        String nomeMedico = scanner.nextLine();
+
+                        System.out.print("Número de Registro: ");
+                        String numeroRegistro = scanner.nextLine();
+
+                        System.out.print("CRM: ");
+                        String crm = scanner.nextLine();
+
+                        System.out.print("Especialidade: ");
+                        String especialidade = scanner.nextLine();
+
+                        Especialidade especialidadeObj = new Especialidade(especialidade, "E01");
+                        Medico medico = new Medico(nomeMedico, numeroRegistro, crm, especialidadeObj);
+                        fachada.cadastrarMedico(medico);
+                        System.out.println("Médico cadastrado com sucesso!");
+                        System.out.println(medico);
+                    } catch (Exception e) {
+                        System.out.println("Erro ao cadastrar médico: " + e.getMessage());
+                    }
                     break;
                 case 6:
-                    fachada.EfetuarConsulta(scanner);
+                    try {
+                        System.out.println("\n----- Efetuar Consulta -----");
+                        System.out.print("Digite o nome do paciente: ");
+                        String nomePacienteConsulta = scanner.nextLine();
+                        Paciente pacienteConsulta = fachada.buscarPacientePorNome(nomePacienteConsulta);
+
+                        if (pacienteConsulta == null) {
+                            System.out.print("Paciente não encontrado.");
+                            break;
+                        }
+
+                        System.out.print("Digite o CRM do médico: ");
+                        String CRM = scanner.nextLine();
+                        Medico medicoConsulta = fachada.buscarMedicoPorCRM(CRM);
+
+                        if (medicoConsulta == null) {
+                            System.out.println("Médico não encontrado.");
+                            break;
+                        }
+
+                        System.out.print("Motivo da consulta: ");
+                        String motivo = scanner.nextLine();
+
+                        LocalDateTime dataHora = LocalDateTime.now();
+                        Consulta consulta = new Consulta();
+                    
+                        consulta.setPaciente(pacienteConsulta);
+                        consulta.setMedicoResponsavel(medicoConsulta);
+                        consulta.setMotivoDaConsulta(motivo);
+                        consulta.setDataHora(dataHora);
+
+                        fachada.efetuarConsulta(consulta);
+                        System.out.println("Consulta efetuada com sucesso!");
+                        System.out.println(consulta);
+                    } catch (Exception e) {
+                        System.out.println("Erro ao efetuar consulta: " + e.getMessage());
+                    }
                     break;
                 case 7:
-                    fachada.EmitirReceita(scanner);
+                    try {
+                        System.out.println("\n----- Emitir Receita -----");
+                        System.out.print("Digite o nome do paciente: ");
+                        String nomePacienteReceita = scanner.nextLine();
+                        Paciente pacienteReceita = fachada.buscarPacientePorNome(nomePacienteReceita);
+
+                        if (pacienteReceita == null) {
+                            System.out.println("Paciente não encontrado.");
+                            break;
+                        }
+
+                        System.out.print("Digite o CRM do médico: ");
+                        String crmMedico = scanner.nextLine();
+                        Medico medicoReceita = fachada.buscarMedicoPorCRM(crmMedico);
+
+                        if (medicoReceita == null) {
+                            System.out.println("Médico não encontrado.");
+                            break;
+                        }
+
+                        Receita receita = new Receita(pacienteReceita, medicoReceita, new Date());
+                        
+                        System.out.print("Observações: ");
+                        String observacoes = scanner.nextLine();
+                        receita.setObservacoes(observacoes);
+
+                        System.out.print("Quantidade de prescrições: ");
+                        int numPrescricoes = scanner.nextInt();
+                        scanner.nextLine(); // Limpar o buffer
+
+                        for (int i = 0; i < numPrescricoes; i++) {
+                            System.out.println("\n--- Prescrição " + (i + 1) + " ---");
+                            System.out.print("Nome do Medicamento: ");
+                            String nomeMedicamento = scanner.nextLine();
+
+                            System.out.print("Fabricante: ");
+                            String fabricante = scanner.nextLine();
+
+                            System.out.print("Data de Validade (dd/MM/yyyy): ");
+                            String validadeStr = scanner.nextLine();
+                            LocalDate validade = LocalDate.parse(validadeStr, java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+                            System.out.print("Posologia (ex: 2x ao dia): ");
+                            String posologiaDescricao = scanner.nextLine();
+
+                            System.out.print("Dosagem (ex: 500mg): ");
+                            String dosagem = scanner.nextLine();
+
+                            Posologia posologia = new Posologia(posologiaDescricao, dosagem, null);
+                            Medicamento medicamento = new Medicamento(nomeMedicamento, fabricante, validade, posologia);
+                            
+                            Prescricao prescricao = new Prescricao(medicamento, posologiaDescricao, 30, 30);
+                            receita.adicionarPrescricao(prescricao);
+                        }
+
+                        fachada.EmitirReceita(receita);
+                        System.out.println("Receita emitida com sucesso!");
+                        System.out.println(receita);
+                    }
+                    catch (Exception e) {
+                        System.out.println("Erro ao emitir receita: " + e.getMessage());
+                    }
                     break;
                 case 8:
-                    fachada.EmitirPedidoExame(scanner);
+                    try {
+                        System.out.println("\n----- Emitir Pedido de Exame -----");
+                        System.out.print("Digite o tipo do exame: ");
+                        String tipoExame = scanner.nextLine();
+
+                        System.out.print("Data do agendamento (dd/MM/yyyy): ");
+                        String dataAgendamentoStr = scanner.nextLine();
+                        LocalDate dataAgendamento = LocalDate.parse(dataAgendamentoStr, java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+                        System.out.print("Observações: ");
+                        String observacoesExame = scanner.nextLine();
+
+                        System.out.print("CRM do médico responsável: ");
+                        String crmMedicoExame = scanner.nextLine();
+                        Medico medicoExame = fachada.buscarMedicoPorCRM(crmMedicoExame);
+
+                        if (medicoExame == null) {
+                            System.out.println("Médico não encontrado.");
+                            break;
+                        }
+
+                        Exame exame = new Exame();
+                        exame.setTipoDoExame(tipoExame);
+                        exame.setDataDoAgendamento(dataAgendamento);
+                        exame.setObservacoes(observacoesExame);
+                        exame.setMedicoResponsavel(medicoExame);
+
+                        fachada.EmitirPedidoExame(exame);
+                        System.out.println("Pedido de exame emitido com sucesso!");
+                        System.out.println(exame);
+                    } catch (Exception e) {
+                        System.out.println("Erro ao emitir pedido de exame: " + e.getMessage());
+                    }
                     break;
                 case 9:
                     System.out.println("Saindo...");
@@ -129,6 +306,8 @@ public class Sistema {
                     System.out.println("Opção inválida! Tente novamente.");
             }
         }
+
+        scanner.close();
        
     }
 }
